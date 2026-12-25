@@ -1,18 +1,22 @@
-# PlayGround
+# ШУМ — игры для компании
 
-<!-- omgithub:readme:start -->
-## 🚀 Build, play, and remix with OMGithub
+Браузерная party-игра: телевизор или компьютер показывает игровое поле, телефоны игроков становятся контроллерами. Приложение не нужно устанавливать.
 
-**Created using [OMGithub.com](https://go.ondev.store/).**
+## Запуск
 
-[![OMGithub](https://img.shields.io/badge/OMGithub-Open%20project-orange?style=for-the-badge)](https://go.ondev.store/XaosFun/PlayGround)
-[![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&style=for-the-badge)](https://github.com/XaosFun/PlayGround)
+```bash
+./start.sh
+```
 
-- 🎮 [Open the project](https://go.ondev.store/XaosFun/PlayGround).
-- ✨ [Remix this project](https://go.ondev.store/XaosFun/PlayGround?remix=1).
-- 💻 [Explore the source](https://github.com/XaosFun/PlayGround).
-- 🛠️ [Check build runs](https://github.com/XaosFun/PlayGround/actions).
-- 🐛 [Report an issue](https://github.com/XaosFun/PlayGround/issues).
-- 👤 [Explore the creator's projects](https://go.ondev.store/XaosFun).
-- 🌍 [Create with OMGithub](https://go.ondev.store/).
-<!-- omgithub:readme:end -->
+Откройте на компьютере адрес, который напечатает сервер (обычно `http://localhost:3000`). Создайте комнату, выберите мини-игру и подключите телефоны по ссылке на экране или по коду комнаты. Все устройства должны быть в одной Wi-Fi сети; если компьютер использует брандмауэр, разрешите входящие подключения к выбранному порту.
+
+Можно задать порт через `PORT=8080 ./start.sh`.
+
+## Мини-игры
+
+- **Тап-марафон** — набирай очки быстрыми нажатиями за 15 секунд.
+- **Цветовой хаос** — нажимай цвет, который показан на большом экране.
+- **На одного** — тайно голосуй, затем сравни ответы компании.
+- **Память на максимум** — запомни последовательность и повтори её на телефоне.
+
+Игроки и счёт хранятся в памяти сервера и сбрасываются после его перезапуска. Интерфейс работает в современных мобильных и настольных браузерах.
