@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NOUM · SOEN — Glyphweaver</title>
+<style>
+:root{--ink:#17170f;--paper:#ede8d7;--gold:#d4a84f;--rust:#9a4b32;--night:#192330}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:#11191f}
+#game{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 20%,#c4a68a 0,#8c745e 28%,#4b4038 62%,#20282a 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:absolute;z-index:5;left:0;right:0;top:0;height:74px;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(14px,3vw,42px);background:linear-gradient(180deg,rgba(20,26,27,.88),rgba(20,26,27,.15));color:#eee7d2;pointer-events:none}
+.brand{font-size:clamp(13px,1.4vw,18px);letter-spacing:.34em;text-transform:uppercase}.brand small{display:block;font-size:9px;color:#c9a96b;letter-spacing:.22em;margin-top:4px}
+.stat{display:flex;gap:22px;align-items:center;font-family:ui-monospace,SFMono-Regular,monospace;text-transform:uppercase;font-size:11px;letter-spacing:.12em}.stat b{display:block;font-family:Georgia,serif;font-size:25px;color:#efc867;font-weight:normal;letter-spacing:0}
+#panel{position:absolute;z-index:6;left:18px;bottom:18px;width:min(390px,calc(100% - 36px));padding:15px 17px 14px;color:#eae4d3;background:rgba(24,31,32,.93);border:1px solid rgba(216,181,105,.48);box-shadow:0 14px 40px rgba(0,0,0,.28);backdrop-filter:blur(8px)}
+#panel h2{margin:0 0 7px;font-size:13px;text-transform:uppercase;letter-spacing:.17em;color:#dabd78}.prompt{font-size:15px;line-height:1.35}.prompt em{color:#f1c96b;font-style:normal}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.choice{height:78px;border:1px solid rgba(224,209,170,.25);background:#252d2c;color:#f2eddd;cursor:pointer;position:relative;border-radius:2px}.choice:hover,.choice.selected{border-color:#e7c472;background:#313936}.choice svg{width:48px;height:48px;display:block;margin:auto}.choice span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.08em;color:#bdc3b8}
+#action{position:absolute;z-index:7;right:18px;bottom:18px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(239,205,128,.65);background:rgba(28,36,35,.88);color:#eee4c8;cursor:pointer;box-shadow:0 10px 35px rgba(0,0,0,.35),inset 0 0 40px rgba(212,168,79,.08);font-family:Georgia,serif}.ring{position:absolute;inset:9px;border:1px dashed rgba(230,202,136,.35);border-radius:50%;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#action strong{display:block;font-size:16px;letter-spacing:.08em}#action small{display:block;margin-top:5px;font-size:9px;color:#bfb9a5;text-transform:uppercase;letter-spacing:.12em}
+#toast{position:absolute;z-index:8;left:50%;top:95px;transform:translate(-50%,-12px);padding:9px 14px;background:#242d2c;color:#f1d58e;border:1px solid #a88b51;opacity:0;transition:.25s;font-size:12px;letter-spacing:.05em;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+#tutorial{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(12,18,19,.78);padding:20px}#tutorial.hide{display:none}.card{width:min(560px,100%);padding:32px;background:#eae5d3;border:1px solid #d2bb82;box-shadow:0 25px 90px rgba(0,0,0,.48);text-align:center}.sigil{width:110px;height:110px;margin:0 auto 18px}.card h1{font-size:24px;letter-spacing:.12em;margin:0 0 10px}.card p{line-height:1.55;color:#555447}.card button{margin-top:12px;border:0;background:#283330;color:#eedda8;padding:13px 22px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+@media(max-width:700px){#top{height:58px}.stat{gap:9px}.stat b{font-size:18px}.brand small{display:none}#panel{left:10px;bottom:10px;width:calc(100% - 170px);padding:10px}.choice{height:58px}.choice svg{width:38px;height:38px}.choice span{display:none}.prompt{font-size:12px}.prompt b{display:none}#action{right:10px;bottom:10px;width:130px;height:130px}.brand{font-size:11px}}@media(max-width:470px){.stat .hide{display:none}#panel{width:calc(100% - 20px);bottom:144px}.choices{grid-template-columns:repeat(4,1fr)}.choice{height:52px}.choice svg{width:34px;height:34px}#action{right:50%;bottom:10px;transform:translateX(50%);width:120px;height:120px}}
+</style></head>
+<body><main id="game"><canvas id="c"></canvas>
+<div id="top"><div class="brand">НОУМ—СОЭН<small>GLYPHWEAVER · SOUL CARTOGRAPHY</small></div><div class="stat"><div class="hide">Day <b id="day">15</b></div><div>Memory <b id="memory">0</b></div><div>Stability <b id="stability">100</b></div></div></div>
+<div id="panel"><h2 id="chapter">The First Mark</h2><div class="prompt" id="prompt"></div><div class="choices" id="choices"></div></div>
+<button id="action"><div class="ring"></div><strong>WEAVE</strong><small>place glyph</small></button><div id="toast"></div>
+<section id="tutorial"><div class="card"><svg class="sigil" viewBox="0 0 100 100"><path d="M50 8 C78 8 92 32 78 54 C68 69 73 82 50 92 C27 82 32 69 22 54 C8 32 22 8 50 8Z M50 20 C39 20 32 29 32 40 C32 50 42 56 50 57 C58 56 68 50 68 40 C68 29 61 20 50 20Z M50 57 L50 86 M32 72 L68 72" fill="none" stroke="#3a4039" stroke-width="3"/><circle cx="42" cy="39" r="2"/><circle cx="58" cy="39" r="2"/></svg><h1>GLYPHWEAVER</h1><p>Encode the visions of Nooum—Soen into memory. Read each text block, choose the true glyph, then weave it into the floating manuscript. Preserve the link between meaning and form.</p><button id="start">ENTER THE DREAM</button></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),c=$('#c'),ctx=c.getContext('2d');let W,H,DPR;
+const glyphs=[
+ {name:'I / SELF',svg:'<path d="M30 82 C33 61 26 50 34 39 C42 29 58 29 66 39 C74 50 67 61 70 82 M34 39 C40 26 60 26 66 39 M40 39 C43 35 57 35 60 39"/>',type:'subject'},
+ {name:'ACTION',svg:'<path d="M78 20 C54 20 20 28 22 50 C24 68 72 54 76 82 M22 50 C40 44 56 44 76 82"/>',type:'vector'},
+ {name:'STATE',svg:'<path d="M50 14 C26 22 18 48 31 66 C42 82 65 78 72 58 C79 38 66 17 50 14Z M29 51 C41 43 60 60 73 48"/>',type:'state'},
+ {name:'OBJECT',svg:'<path d="M26 33 L50 18 L74 33 L74 67 L50 82 L26 67Z M26 33 L50 48 L74 33 M50 48 L50 82"/>',type:'resource'},
+ {name:'BOUND',svg:'<path d="M22 16 C38 16 38 84 22 84 M78 16 C62 16 62 84 78 84 M38 50 L62 50"/>',type:'condition'}];
+const scenes=[
+ {title:'The Awakening',text:'The dreamer stands before the twin worlds. Which mark should bind <em>“I”</em> to the scene?',answer:0,shade:'#9b8068'},
+ {title:'The Magnetic Drift',text:'The planets pull apart, yet remain held together. Which mark is the <em>action / vector</em>?',answer:1,shade:'#7b7768'},
+ {title:'The Desert Silence',text:'Without rain or praise, a desert mood persists. Which mark carries <em>state / emotion</em>?',answer:2,shade:'#9d8d72'},
+ {title:'The Uranium Pulse',text:'Deep in stone, heat is made. Which mark names the <em>resource / object</em>?',answer:3,shade:'#7d6955'},
+ {title:'The Unspoken Vow',text:'To cross this threshold, the unknown condition must be written. Which mark is <em>bound / condition</em>?',answer:4,shade:'#6b715f'},
+ {title:'The Pilgrim Returns',text:'A bound self carries action forward through uncertainty. Encode <em>self</em> with the strongest anchor.',answer:0,shade:'#86735f'}];
+let level=0,score=0,stability=100,selected=-1,marks=[],particles=[],started=false;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+function svgToIcon(g,stroke='#e4d8b4'){return '<svg viewBox="0 0 100 100"><g fill="none" stroke="'+stroke+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+g.svg+'</g></svg>'}
+function renderChoices(){const el=$('#choices');el.innerHTML='';glyphs.forEach((g,i)=>{const b=document.createElement('button');b.className='choice'+(selected===i?' selected':'');b.innerHTML=svgToIcon(g)+(g.name.split(' / ')[0]?'<span>'+g.name+'</span>':'');b.onclick=()=>{selected=i;document.querySelectorAll('.choice').forEach((x,n)=>x.classList.toggle('selected',n===i));};el.appendChild(b)})}
+function renderScene(){const s=scenes[level];$('#chapter').textContent=s.title;$('#prompt').innerHTML=s.text;selected=-1;renderChoices();$('#day').textContent=15+level;$('#memory').textContent=score}
+function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>x.classList.remove('show'),1400)}
+function newMark(ok){const s=scenes[level];const gx=W*.5+(Math.random()-.5)*Math.min(220,W*.3),gy=H*.47+(Math.random()-.5)*80;if(ok){marks.push({x:gx,y:gy,g:selected,rot:(Math.random()-.5)*.3,a:0});score+=100+level*25;toast('GLYPH ANCHORED · +MEMORY');}else{stability=Math.max(0,stability-18);toast('MEANING LOST · STABILITY −18')}$('#memory').textContent=score;$('#stability').textContent=stability}
+$('#action').onclick=()=>{if(!started)return;if(selected<0){toast('CHOOSE A GLYPH');return}const ok=selected===scenes[level].answer;newMark(ok);level++;if(level>=scenes.length){setTimeout(()=>showEnd(),650)}else setTimeout(renderScene,700)};
+function showEnd(){const card=$('.card');card.innerHTML='<svg class="sigil" viewBox="0 0 100 100">'+svgToIcon(glyphs[0],'#3a4039')+'</svg><h1>'+ (stability>=50?'MAP COMPLETE':'THE DREAM FRAYS')+'</h1><p>You recovered '+score+' memory. '+(stability>=50?'The manuscript now remembers a face, an action, a state, an object, and a condition.':'Too many meanings drifted before they could anchor.')+'</p><button id="again">WEAVE AGAIN</button>';$('#tutorial').classList.remove('hide');$('#again').onclick=()=>{level=0;score=0;stability=100;marks=[];selected=-1;$('#tutorial').classList.add('hide');renderScene()}}
+$('#start').onclick=()=>{$('#tutorial').classList.add('hide');started=true;renderScene()};
+function drawBackground(t){const s=scenes[level]||scenes[scenes.length-1];const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,s.shade);grad.addColorStop(.55,'#c2b18e');grad.addColorStop(1,'#7b4d38');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ // twin moons
+ ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#f1dba7';ctx.beginPath();ctx.arc(W*.22,H*.22,Math.min(W,H)*.09,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(W*.79,H*.19,Math.min(W,H)*.07,0,Math.PI*2);ctx.fill();ctx.restore();
+ // dunes
+ ctx.beginPath();ctx.moveTo(0,H*.72);for(let x=0;x<=W;x+=30){let y=H*(.72+.04*Math.sin(x*.008+t*.00015)+.012*Math.sin(x*.021));ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fillStyle='rgba(74,55,43,.42)';ctx.fill();
+ // plants
+ ctx.strokeStyle='rgba(42,48,39,.38)';ctx.lineWidth=2;for(let i=0;i<18;i++){let x=(i*137%W);let y=H*(.76+(i%5)*.035);ctx.beginPath();ctx.moveTo(x,y+35);for(let k=0;k<3;k++){ctx.quadraticCurveTo(x+(k%2?14:-14),y+20-k*4,x+(k%2?-8:8),y-k*7)}ctx.stroke()}
+ // central dream ring
+ ctx.save();ctx.translate(W*.5,H*.44);ctx.strokeStyle='rgba(239,218,158,.18)';ctx.lineWidth=1;ctx.setLineDash([6,9]);ctx.beginPath();ctx.arc(0,0,Math.min(W*.24,180),0,Math.PI*2);ctx.stroke();ctx.rotate(t*.00008);ctx.beginPath();ctx.arc(0,0,Math.min(W*.19,145),-.7,3.5);ctx.stroke();ctx.restore();}
+function drawMarks(){marks.forEach((m,i)=>{m.a=Math.min(1,m.a+.025);ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.rot);ctx.scale(.85+m.a*.55,.85+m.a*.55);ctx.globalAlpha=.75*m.a;ctx.strokeStyle='#2d322d';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.translate(-50,-50);const p=new Path2D(); // custom draw based on glyph
+ ctx.beginPath();const g=glyphs[m.g];if(m.g===0){ctx.moveTo(30,82);ctx.quadraticCurveTo(35,55,34,39);ctx.quadraticCurveTo(50,20,66,39);ctx.quadraticCurveTo(65,55,70,82);ctx.moveTo(34,39);ctx.quadraticCurveTo(50,28,66,39)}else if(m.g===1){ctx.moveTo(78,20);ctx.bezierCurveTo(54,20,20,28,22,50);ctx.bezierCurveTo(24,68,72,54,76,82)}else if(m.g===2){ctx.ellipse(50,48,30,34,0,0,Math.PI*2);ctx.moveTo(29,51);ctx.quadraticCurveTo(45,43,73,48)}else if(m.g===3){ctx.moveTo(26,33);ctx.lineTo(50,18);ctx.lineTo(74,33);ctx.lineTo(74,67);ctx.lineTo(50,82);ctx.lineTo(26,67);ctx.closePath();ctx.moveTo(26,33);ctx.lineTo(50,48);ctx.lineTo(74,33);ctx.moveTo(50,48);ctx.lineTo(50,82)}else{ctx.moveTo(22,16);ctx.quadraticCurveTo(38,16,38,50);ctx.quadraticCurveTo(38,84,22,84);ctx.moveTo(78,16);ctx.quadraticCurveTo(62,16,62,50);ctx.quadraticCurveTo(62,84,78,84);ctx.moveTo(38,50);ctx.lineTo(62,50)}ctx.stroke();ctx.restore()})}
+function loop(t){drawBackground(t);drawMarks();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+renderScene();
+</script></body></html>
