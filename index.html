@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101b22" />
+  <title>PUTT CLUB — Skyway Mini Golf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="scene"></canvas>
+    <div class="grain"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Putt Club home"><span class="brand-mark">P</span><span>PUTT<span class="brand-light">CLUB</span></span></a>
+      <div class="top-center"><span class="live-dot"></span> SKYWAY TOUR <span class="top-divider">/</span> <span id="top-course">CLOUD NINE</span></div>
+      <button id="sound-toggle" class="icon-btn" aria-label="Toggle sound"><span id="sound-icon">♪</span></button>
+    </header>
+
+    <section id="menu-screen" class="screen menu-screen">
+      <div class="menu-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> THE SKY IS YOURS</p>
+        <h1>PUTT<br><span class="outline-text">YOUR</span><br>WORLD.</h1>
+        <p class="intro">A little friendly competition.<br>A lot of questionable physics.</p>
+        <div class="menu-controls">
+          <div class="mode-row">
+            <button class="mode-chip active" data-mode="classic">CLASSIC</button>
+            <button class="mode-chip" data-mode="chaos">CHAOS <span class="sparkle">✳</span></button>
+            <button class="mode-chip" data-mode="practice">PRACTICE</button>
+          </div>
+          <div id="player-picker" class="player-picker">
+            <span class="picker-label">PLAYERS</span>
+            <button class="count-btn" data-count="2">2</button><button class="count-btn active" data-count="3">3</button><button class="count-btn" data-count="4">4</button>
+          </div>
+          <button id="start-button" class="primary-btn"><span>TEE OFF</span><span class="button-arrow">↗</span></button>
+          <p class="menu-hint">LOCAL MULTIPLAYER <span>·</span> ONE SCREEN, ALL IN</p>
+        </div>
+      </div>
+      <div class="menu-side-note"><span>01 — 09</span><span>HOLES ABOVE THE ORDINARY</span></div>
+      <div class="menu-bottom"><span>DESIGNED FOR THE UNEXPECTED</span><span class="menu-scroll">SCROLL TO EXPLORE <b>↓</b></span></div>
+    </section>
+
+    <section id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hole-card glass"><span class="micro-label">CURRENT HOLE</span><div class="hole-main"><strong id="hole-number">01</strong><span class="hole-sep"></span><span>PAR <b id="hole-par">3</b></span></div><div class="hole-progress"><i id="hole-progress"></i></div></div>
+        <div class="turn-card glass"><div class="turn-ball" id="turn-ball"></div><div><span class="micro-label">ON THE TEE</span><strong id="turn-name">PLAYER 1</strong></div><span class="turn-chevron">⌄</span></div>
+        <button id="pause-button" class="icon-btn pause-btn" aria-label="Pause"><span>Ⅱ</span></button>
+      </div>
+      <div class="scorecard glass"><div class="score-title"><span>SCORECARD</span><span id="score-hole-label">HOLE 01</span></div><div id="score-rows"></div><div class="score-footer"><span>TOTAL</span><strong id="score-total">—</strong></div></div>
+      <div class="shot-panel glass"><div class="shot-head"><span class="micro-label">SHOT POWER</span><span id="power-number">0<span>%</span></span></div><div class="power-track"><i id="power-fill"></i><span></span><span></span><span></span><span></span></div><div class="shot-foot"><span id="shot-hint">HOLD TO CHARGE</span><span class="power-key">A / RT</span></div></div>
+      <div class="aim-label"><span class="aim-cross">＋</span><span>AIM</span><span class="aim-angle" id="aim-angle">000°</span></div>
+      <div class="controls-hint glass"><span><b>LS</b> AIM</span><span><b>RS</b> LOOK</span><span><b>A / RT</b> SHOOT</span><span><b>X</b> BONUS</span></div>
+      <div id="bonus-badge" class="bonus-badge hidden"><span>✦</span><div><small>POWER-UP READY</small><strong id="bonus-name">ROCKET</strong></div><kbd>X</kbd></div>
+      <div id="toast" class="toast"></div>
+      <div id="hole-banner" class="hole-banner"><span>HOLE <b>01</b></span><i></i><strong>HIGHER GROUND</strong></div>
+    </section>
+
+    <section id="pause-screen" class="screen pause-screen hidden"><div class="pause-panel glass"><p class="eyebrow">TAKE A BREATHER</p><h2>GAME<br><span class="outline-text">PAUSED</span></h2><button id="resume-button" class="primary-btn"><span>BACK TO IT</span><span class="button-arrow">↗</span></button><button id="restart-button" class="text-btn">RESTART ROUND</button><button id="menu-button" class="text-btn">MAIN MENU</button></div></section>
+    <section id="win-screen" class="screen win-screen hidden"><div class="win-panel glass"><p class="eyebrow">THE TOUR IS COMPLETE</p><h2>TOP OF<br><span class="outline-text">THE WORLD.</span></h2><p id="winner-copy">A champion is crowned.</p><div id="final-scores"></div><button id="play-again" class="primary-btn"><span>PLAY AGAIN</span><span class="button-arrow">↗</span></button><button id="win-menu" class="text-btn">MAIN MENU</button></div></section>
+    <div id="screen-flash"></div>
+    <div id="tooltip" class="tooltip"></div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
