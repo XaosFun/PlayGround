@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Crystal Drop</title>
+  <style>
+    :root { color-scheme: dark; --accent:#78f5ff; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#05070d; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
+    #grain { position:fixed; inset:-50%; pointer-events:none; opacity:.06; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); animation:grain .18s steps(2) infinite; }
+    @keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(3%,-2%)} 50%{transform:translate(-2%,3%)} 75%{transform:translate(2%,4%)} 100%{transform:translate(-3%,-3%)} }
+    .hud { position:fixed; inset:0; pointer-events:none; z-index:5; }
+    .topbar { position:absolute; top:max(18px,env(safe-area-inset-top)); left:22px; right:22px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .mark { width:38px;height:38px;clip-path:polygon(50% 0,100% 30%,78% 100%,22% 100%,0 30%); background:linear-gradient(150deg,#fff 0,#78f5ff 15%,#7651ff 55%,#ff49aa 100%); box-shadow:0 0 30px #7ceaff; }
+    .brand h1 { margin:0; font-size:15px; letter-spacing:.32em; font-weight:800; }
+    .brand p { margin:5px 0 0; color:#8a94a8; font-size:9px; letter-spacing:.22em; }
+    .depth { text-align:right; }
+    .depth strong { display:block; font-size:25px; letter-spacing:.08em; font-weight:500; font-variant-numeric:tabular-nums; }
+    .depth span { color:#8a94a8; font-size:9px; letter-spacing:.28em; }
+    #musicBtn { pointer-events:auto; position:absolute; right:22px; bottom:max(22px,env(safe-area-inset-bottom)); width:52px;height:52px;border-radius:50%; border:1px solid rgba(255,255,255,.16); background:rgba(8,12,24,.72); backdrop-filter:blur(12px); color:white; display:grid; place-items:center; cursor:pointer; }
+    #musicBtn svg { width:21px; }
+    #startPanel { position:fixed; z-index:20; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 55%,rgba(39,48,82,.18),rgba(3,5,10,.88) 55%,#03040a 100%); transition:.5s ease; }
+    #startPanel.hidden { opacity:0; visibility:hidden; }
+    .panel { width:min(520px,calc(100% - 36px)); text-align:center; }
+    .crystalLogo { width:74px;height:74px;margin:0 auto 28px; clip-path:polygon(50% 0,88% 24%,78% 83%,50% 100%,22% 83%,12% 24%); background:linear-gradient(135deg,#bdfcff 0,#638aff 30%,#a246ff 65%,#ff70d2 100%); filter:drop-shadow(0 0 28px rgba(121,112,255,.6)); }
+    .panel h2 { margin:0; font-size:clamp(36px,8vw,68px); line-height:.88; letter-spacing:.06em; font-weight:800; }
+    .panel h2 em { display:block; margin-top:.18em; font-size:.32em; letter-spacing:.38em; color:#91a2b7; font-style:normal; font-weight:500; }
+    .controls { display:flex; justify-content:center; gap:8px; margin:25px 0 20px; }
+    .key { min-width:34px;height:34px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.15); border-bottom-width:3px; border-radius:7px; background:rgba(255,255,255,.055); color:#aeb8cb; font-size:11px; }
+    .controls p { margin:0; align-self:center; color:#6f7a91; font-size:10px; letter-spacing:.16em; }
+    .actions { display:flex; gap:10px; justify-content:center; }
+    button.action { pointer-events:auto; height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.16); padding:0 22px; background:rgba(255,255,255,.07); color:#eef6ff; font-weight:700; letter-spacing:.08em; cursor:pointer; backdrop-filter:blur(10px); }
+    button.primary { border:0; background:#edfaff; color:#101522; box-shadow:0 8px 40px rgba(115,210,255,.18); }
+    #playlist { position:absolute; left:22px; bottom:max(22px,env(safe-area-inset-bottom)); width:min(270px,calc(100% - 96px)); pointer-events:auto; }
+    #trackName { margin:0 0 8px; color:#dfe9f7; font-size:11px; letter-spacing:.08em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #progress { height:2px;background:rgba(255,255,255,.12);overflow:hidden;border-radius:2px; }
+    #progressFill { width:0;height:100%;background:linear-gradient(90deg,#66e7ff,#b66cff,#ff72bc); }
+    #touch { display:none; position:absolute; inset:0; }
+    .stick { position:absolute; left:max(22px,env(safe-area-inset-left)); bottom:max(30px,env(safe-area-inset-bottom)); width:112px;height:112px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(7,10,20,.22);pointer-events:auto; }
+    .stick::after { content:"";position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:rgba(190,244,255,.22);border:1px solid rgba(255,255,255,.23);box-shadow:0 0 20px rgba(119,223,255,.14); }
+    .jump { position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(180,133,255,.13);color:white;font-size:10px;letter-spacing:.16em;pointer-events:auto; }
+    @media (pointer:coarse) { #touch{display:block} #musicBtn{display:none} #playlist{bottom:max(150px,calc(env(safe-area-inset-bottom) + 140px));} }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas><div id="grain"></div>
+  <div class="hud">
+    <div class="topbar"><div class="brand"><div class="mark"></div><div><h1>CRYSTAL DROP</h1><p>INFINITE DESCENT</p></div></div><div class="depth"><strong id="depth">0000 m</strong><span>DEPTH</span></div></div>
+    <div id="playlist"><p id="trackName">NO TRACK LOADED</p><div id="progress"><div id="progressFill"></div></div></div>
+    <button id="musicBtn" title="Choose music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3h3Zm10-2a3 3 0 1 1-3-3h3Z"/></svg></button>
+    <div id="touch"><div class="stick" id="stick"></div><button class="jump" id="jump">JUMP</button></div>
+  </div>
+  <div id="startPanel">
+    <div class="panel"><div class="crystalLogo"></div><h2>DESCEND<em>CRYSTAL VOID</em></h2>
+      <div class="controls"><div class="key">A</div><div class="key">D</div><p>MOVE</p><div class="key">W</div><p>JUMP</p></div>
+      <div class="actions"><button class="action primary" id="startBtn">ENTER VOID</button><button class="action" id="loadBtn">LOAD MUSIC</button></div>
+    </div>
+  </div>
+  <input id="files" type="file" accept="audio/*" multiple hidden />
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const keys={},gamepad={x:0,y:0};let mouseX=0,mouseActive=false;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.prevent();});
+addEventListener('keyup',e=>keys[e.code]=false);
+canvas.addEventListener('mousemove',e=>{mouseX=(e.clientX/W-.5)*2;mouseActive=true});
+canvas.addEventListener('mousedown',()=>{mouseActive=true;jump()});
+let player={x:0,y:0,vx:0,vy:0,r:11,ground:0};
+let cameraY=0,scroll=0,depth=0,started=false,clock=0;
+const platforms=[];let seed=1842;
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function resetWorld(){platforms.length=0;seed=1842;for(let i=-2;i<36;i++){platforms.push({y:i*72,x:(rnd()-.5)*Math.max(180,W*.27),w:120+rnd()*180,h:13,phase:rnd()*6.28,c:H*-.1+i*72})}player.x=0;player.y=-20;player.vy=0;cameraY=0}
+resetWorld();
+function jump(){if(started&&player.ground<9){player.vy=-11;player.ground=20}}
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump()});
+const stick=document.getElementById('stick'),jumpBtn=document.getElementById('jump');let stickX=0,stickId=null;
+stick.addEventListener('touchstart',e=>{stickId=e.changedTouches[0].identifier;e.preventDefault()},{passive:false});
+stick.addEventListener('touchmove',e=>{for(const t of e.touches)if(t.identifier===stickId){const r=stick.getBoundingClientRect(),x=t.clientX-(r.left+r.width/2),y=t.clientY-(r.top+r.height/2);const d=Math.hypot(x,y)||1;const m=Math.min(1,d/46);stickX=(x/d)*m;e.preventDefault()}},{passive:false});
+stick.addEventListener('touchend',()=>{stickX=0});jumpBtn.addEventListener('touchstart',e=>{e.prevent();jump()},{passive:false});
+let audioCtx,analyser,data,source,audio,tracks=[],trackIndex=0;
+function setupAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();analyser=audioCtx.createAnalyser();analyser.fftSize=128;data=new Uint8Array(analyser.frequencyBinCount)}}
+function playTrack(i){if(!tracks[i])return;trackIndex=i;if(source){source.disconnect()}setupAudio();if(audio)audio.pause();audio=new Audio(tracks[i].url);audio.loop=true;source=audioCtx.createMediaElementSource(audio);source.connect(analyser);analyser.connect(audioCtx.destination);audio.play();audioCtx.resume();document.getElementById('trackName').textContent=tracks[i].name.replace(/\.[^.]+$/,'').toUpperCase();}
+function loadFiles(files){tracks=[...tracks,...[...files].map(f=>({name:f.name,url:URL.createObjectURL(f)}))];if(tracks.length)playTrack(trackIndex)}
+const files=document.getElementById('files');files.onchange=e=>loadFiles(e.target.files);
+document.getElementById('loadBtn').onclick=()=>files.click();document.getElementById('musicBtn').onclick=()=>files.click();
+document.getElementById('startBtn').onclick=()=>{started=true;document.getElementById('startPanel').classList.add('hidden');setupAudio();if(audio)audioCtx.resume()};
+function audioLevel(){if(!analyser)return .18;analyser.getByteFrequencyData(data);let sum=0;for(let i=0;i<data.length;i++)sum+=data[i];return Math.min(1,sum/data.length/128)}
+function platformPolygon(p,y,color,alpha){const cx=W/2+p.x,ww=p.w;ctx.save();ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(cx-ww/2,y);ctx.lineTo(cx-ww*.35,y-12);ctx.lineTo(cx+ww*.35,y-12);ctx.lineTo(cx+ww/2,y);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='rgba(205,245,255,.34)';ctx.stroke();ctx.restore()}
+function crystal(x,y,s,hue,alpha){ctx.save();ctx.translate(x,y);ctx.globalAlpha=alpha;ctx.rotate(Math.sin(clock*.00018+y*.01)*.12);ctx.beginPath();ctx.moveTo(0,-s*.8);ctx.lineTo(s*.42,-s*.25);ctx.lineTo(s*.28,s*.7);ctx.lineTo(0,s);ctx.lineTo(-s*.28,s*.7);ctx.lineTo(-s*.42,-s*.25);ctx.closePath();const g=ctx.createLinearGradient(-s,-s,s,s);g.addColorStop(0,`hsla(${hue+30},100%,82%,.85)`);g.addColorStop(.45,`hsla(${hue},80%,62%,.9)`);g.addColorStop(1,`hsla(${hue+90},85%,38%,.7)`);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=`hsla(${hue+45},100%,86%,.5)`;ctx.stroke();ctx.restore()}
+function update(){const gp=navigator.getGamepads?navigator.getGamepads()[0]:null;if(gp){gamepad.x=Math.abs(gp.axes[0])>.12?gp.axes[0]:0;if(gp.buttons[0]?.pressed&&player.ground>=0)jump()}let move=stickX||(keys.KeyA||keys.ArrowLeft?-1:0)+(keys.KeyD||keys.ArrowRight?1:0)+(mouseActive?mouseX:0)+(gp?gamepad.x:0);move=Math.max(-1,Math.min(1,move));player.vx+=move*.72;player.vx*=.82;player.x+=player.vx;player.vy+=.55;player.y+=player.vy;player.ground--;
+  if(player.x>W*.34)player.x=W*.34;if(player.x<-W*.34)player.x=-W*.34;
+  for(const p of platforms){const py=p.y+cameraY*-.78; if(player.vy>0&&player.y+player.r>=py-12&&player.y+player.r<=py+8&&player.x>p.x-player.w/2&&player.x<p.x+player.w/2){player.y=py-12-player.r;player.vy=0;player.ground=5}}
+  player.y+=.5; cameraY+=(player.y-cameraY)*-.035; scroll+=.75+audioLevel()*1.8;if(started){depth=Math.floor(scroll*.33);document.getElementById('depth').textContent=String(depth).padStart(4,'0')+' m'}
+}
+function draw(){clock=performance.now();update();const level=audioLevel();ctx.fillStyle='#060912';ctx.fillRect(0,0,W,H);
+  const bg=ctx.createRadialGradient(W/2,H*.48,20,W/2,H*.48,H*.75);bg.addColorStop(0,`rgba(${70+level*90},${50+level*50},${140+level*115},.32)`);bg.addColorStop(.38,'rgba(15,20,42,.38)');bg.addColorStop(1,'rgba(2,4,9,1)');ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2,H*.5);ctx.scale(1,1.15);ctx.translate(0,-cameraY*.16);
+  ctx.globalAlpha=.2;ctx.strokeStyle=`hsla(${210+level*90},90%,70%,.22)`;ctx.lineWidth=1;for(let i=-6;i<=6;i++){ctx.beginPath();ctx.moveTo(i*62,-H*.8);ctx.lineTo(i*38,H*.9);ctx.stroke()}ctx.restore();
+  ctx.save();ctx.translate(W/2,H*.5-cameraY*.78);
+  for(let i=-15;i<18;i++){const y=i*72+((scroll*.78)%72);const pX=((i*137)%W*.52);const s=50+((i*43)%55);const hue=(i*47+clock*.012+level*150)%360;const alpha=.34+level*.22;if(i%2===0)crystal(pX-36,y,s,hue,alpha);else crystal(-pX+36,y,s,hue,alpha)}ctx.restore();
+  ctx.save();ctx.translate(W/2,H*.5-cameraY*.78);
+  for(const p of platforms){const y=p.y+((scroll*.78)%72);const hue=(p.phase*50+clock*.018+level*120)%360;platformPolygon(p,y,`hsla(${hue},85%,58%,${.55+level*.25})`,.9)}ctx.restore();
+  ctx.save();ctx.translate(W/2,H*.5-player.y-cameraY*-0.22);ctx.shadowColor=`hsla(${210+level*150},100%,70%,.8)`;ctx.shadowBlur=18+level*28;ctx.fillStyle=`hsl(${195+level*100},95%,82%)`;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(12,-2);ctx.lineTo(8,14);ctx.lineTo(-8,14);ctx.lineTo(-12,-2);ctx.closePath();ctx.fill();ctx.restore();
+  if(audio&&audio.duration&&!audio.paused)document.getElementById('progressFill').style.width=(audio.currentTime/audio.duration*100)+'%';requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
