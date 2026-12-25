@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@import url('/fonts.css');
+body{margin:0;background:#14151d;color:#f1e7d4;font-family:Georgia,serif;padding:20px}
+.sheet{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.cell{border:1px solid #ffffff22;border-radius:12px;padding:8px;text-align:center;background:#1b1c27}
+.cell svg{width:100%;height:auto;display:block}
+.glyph-frame{fill:currentColor;fill-opacity:.06;stroke:currentColor;stroke-opacity:.28;stroke-width:2}
+.glyph-art path{fill:none;stroke:currentColor;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.glyph--agent{color:#ff7a5c}.glyph--action{color:#f6bd55}.glyph--state{color:#5bd4bd}.glyph--resource{color:#86a8ff}.glyph--condition{color:#d39bff}
+.cell small{display:block;font:12px sans-serif;color:#cfc4b2;margin-top:2px}
+h1{font-size:22px}
+</style></head><body><h1>Знаки</h1><div class="sheet" id="s"></div>
+<script type="module">
+import { DECK, glyphSVG } from './js/glyphs.js';
+const s = document.getElementById('s');
+for (const g of DECK) { const d=document.createElement('div'); d.className='cell'; const m={videt:'Видеть',hranit:'Хранить',iskat:'Искать',pamyat:'Память',pechat:'Печать',nadezhda:'Надежда',lyubov:'Любовь'}; d.innerHTML = glyphSVG(g.id) + `<small>${g.word}</small>`; s.appendChild(d); }
+</script></body></html>
