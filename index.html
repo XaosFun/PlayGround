@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070a13">
+  <meta name="description" content="Письмена Нооум-Соэн — игра-песнь о пиктографическом языке умирающего мира: составляй строки из знаков-росчерков, восстанавливай Книгу Песен и собирай летопись.">
+  <title>Письмена Нооум-Соэн — игра о языке одного росчерка</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f1c'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%237de2db' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f0b25e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <!-- Атмосферный фон: двойная планета над пустыней -->
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="presentation">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050811"/>
+          <stop offset=".3" stop-color="#0c1226"/>
+          <stop offset=".54" stop-color="#211a36"/>
+          <stop offset=".74" stop-color="#573143"/>
+          <stop offset=".9" stop-color="#ad5c48"/>
+          <stop offset="1" stop-color="#d7875b"/>
+        </linearGradient>
+        <radialGradient id="horizonGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffbd84" stop-opacity=".62"/>
+          <stop offset=".45" stop-color="#e47f5e" stop-opacity=".24"/>
+          <stop offset="1" stop-color="#e47f5e" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="planetA" cx=".32" cy=".27" r=".92">
+          <stop offset="0" stop-color="#ffe6bc"/>
+          <stop offset=".25" stop-color="#f4b985"/>
+          <stop offset=".48" stop-color="#d67f64"/>
+          <stop offset=".7" stop-color="#955064"/>
+          <stop offset=".88" stop-color="#432a4c"/>
+          <stop offset="1" stop-color="#1d1734"/>
+        </radialGradient>
+        <radialGradient id="planetAShade" cx=".72" cy=".78" r=".62">
+          <stop offset="0" stop-color="#070914" stop-opacity="0"/>
+          <stop offset=".52" stop-color="#070914" stop-opacity=".12"/>
+          <stop offset="1" stop-color="#070914" stop-opacity=".78"/>
+        </radialGradient>
+        <radialGradient id="planetB" cx=".3" cy=".24" r=".96">
+          <stop offset="0" stop-color="#effffc"/>
+          <stop offset=".22" stop-color="#a6e9e3"/>
+          <stop offset=".52" stop-color="#45a7ba"/>
+          <stop offset=".78" stop-color="#1c4d7b"/>
+          <stop offset="1" stop-color="#0c1738"/>
+        </radialGradient>
+        <radialGradient id="planetBShade" cx=".74" cy=".8" r=".6">
+          <stop offset="0" stop-color="#050a18" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#050a18" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#050a18" stop-opacity=".8"/>
+        </radialGradient>
+        <linearGradient id="duneFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#40263d"/>
+          <stop offset="1" stop-color="#221a30"/>
+        </linearGradient>
+        <linearGradient id="duneMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#211b31"/>
+          <stop offset="1" stop-color="#121426"/>
+        </linearGradient>
+        <linearGradient id="duneFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0e1121"/>
+          <stop offset="1" stop-color="#060811"/>
+        </linearGradient>
+        <filter id="blurGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="22"/>
+        </filter>
+        <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+        <clipPath id="clipA"><circle cx="1082" cy="238" r="178"/></clipPath>
+        <clipPath id="clipB"><circle cx="922" cy="313" r="102"/></clipPath>
+      </defs>
+
+      <rect width="1440" height="900" fill="url(#sky)"/>
+      <g id="stars"></g>
+      <ellipse cx="960" cy="760" rx="880" ry="250" fill="url(#horizonGlow)"/>
+      <ellipse cx="280" cy="780" rx="560" ry="180" fill="url(#horizonGlow)" opacity=".35"/>
+
+      <!-- Магнитное поле между планетами -->
+      <g fill="none" stroke="#8de7e1" stroke-linecap="round">
+        <ellipse cx="1002" cy="272" rx="318" ry="170" transform="rotate(-17 1002 272)" opacity=".16" stroke-dasharray="1 10" stroke-width="1.6"/>
+        <ellipse cx="1002" cy="272" rx="365" ry="205" transform="rotate(-17 1002 272)" opacity=".1" stroke-dasharray="1 14" stroke-width="1.4"/>
+        <path d="M 790 250 Q 860 110 1005 86" opacity=".28" stroke-width="1.5" stroke-dasharray="3 12"/>
+        <path d="M 820 396 Q 960 486 1108 414" opacity=".2" stroke-width="1.5" stroke-dasharray="3 12"/>
+        <path d="M 876 368 Q 934 422 1008 424" opacity=".22" stroke-width="1.4"/>
+      </g>
+
+      <!-- Планета A: тёплый гигант -->
+      <circle cx="1082" cy="238" r="190" fill="#ffb377" opacity=".22" filter="url(#blurGlow)"/>
+      <g clip-path="url(#clipA)">
+        <circle cx="1082" cy="238" r="178" fill="url(#planetA)"/>
+        <path d="M 880 150 C 975 122, 1120 134, 1244 188" fill="none" stroke="#ffe8c2" stroke-opacity=".2" stroke-width="32"/>
+        <path d="M 870 228 C 980 190, 1142 202, 1280 250" fill="none" stroke="#7b3f58" stroke-opacity=".36" stroke-width="22"/>
+        <path d="M 892 302 C 1000 268, 1140 280, 1272 326" fill="none" stroke="#5a3150" stroke-opacity=".44" stroke-width="18"/>
+        <path d="M 934 372 C 1024 346, 1124 352, 1232 386" fill="none" stroke="#271a3d" stroke-opacity=".5" stroke-width="22"/>
+        <g fill="none" stroke="#ffe8c2" stroke-opacity=".22" stroke-width="2.5">
+          <circle cx="1016" cy="168" r="22"/>
+          <circle cx="982" cy="198" r="11"/>
+          <circle cx="1148" cy="246" r="30"/>
+          <circle cx="1128" cy="254" r="9"/>
+          <circle cx="1034" cy="320" r="17"/>
+          <circle cx="1184" cy="340" r="10"/>
+          <circle cx="962" cy="286" r="7"/>
+        </g>
+        <g fill="#fff1d4" opacity=".0"/>
+        <ellipse cx="1020" cy="152" rx="68" ry="20" transform="rotate(-24 1020 152)" fill="#fff4da" opacity=".15"/>
+        <circle cx="1082" cy="238" r="178" fill="url(#planetAShade)"/>
+      </g>
+      <circle cx="1082" cy="238" r="179" fill="none" stroke="#ffdcb0" stroke-opacity=".3" stroke-width="1.5"/>
+      <path d="M 928 128 A 178 178 0 0 1 1084 62" fill="none" stroke="#fff0d6" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Планета B: бирюзовый спутник -->
+      <circle cx="922" cy="313" r="113" fill="#7de2db" opacity=".24" filter="url(#blurGlow)"/>
+      <circle cx="922" cy="313" r="115" fill="none" stroke="#bff6f0" stroke-opacity=".22" stroke-width="1.2"/>
+      <g clip-path="url(#clipB)">
+        <circle cx="922" cy="313" r="102" fill="url(#planetB)"/>
+        <path d="M 806 274 C 860 300, 956 306, 1036 284" fill="none" stroke="#0b3259" stroke-opacity=".38" stroke-width="17"/>
+        <path d="M 814 334 C 876 354, 964 346, 1036 320" fill="none" stroke="#d9fdfa" stroke-opacity=".23" stroke-width="10"/>
+        <path d="M 836 376 C 894 396, 966 386, 1022 362" fill="none" stroke="#0d2c54" stroke-opacity=".38" stroke-width="13"/>
+        <g fill="none" stroke="#e2fffb" stroke-opacity=".25" stroke-width="2.2">
+          <circle cx="892" cy="250" r="15"/>
+          <circle cx="950" cy="286" r="9"/>
+          <circle cx="974" cy="352" r="13"/>
+          <circle cx="868" cy="332" r="7"/>
+        </g>
+        <ellipse cx="872" cy="254" rx="42" ry="13" transform="rotate(-28 872 254)" fill="#f4fffd" opacity=".2"/>
+        <circle cx="922" cy="313" r="102" fill="url(#planetBShade)"/>
+      </g>
+      <path d="M 832 262 A 102 102 0 0 1 918 211" fill="none" stroke="#eefffc" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>
+
+      <!-- Дюны -->
+      <path d="M 0 704 C 160 656, 320 690, 470 716 C 650 746, 800 674, 980 682 C 1140 690, 1280 678, 1440 646 L 1440 900 L 0 900 Z" fill="url(#duneFar)"/>
+      <path d="M 0 704 C 160 656, 320 690, 470 716 C 650 746, 800 674, 980 682 C 1140 690, 1280 678, 1440 646" fill="none" stroke="#ffbd8a" stroke-opacity=".26" stroke-width="1.6"/>
+      <g fill="#1c152b" opacity=".82">
+        <path d="M 1058 686 L 1064 620 L 1074 620 L 1078 684 Z"/>
+        <path d="M 1094 682 L 1100 640 L 1107 640 L 1112 682 Z"/>
+        <path d="M 978 684 L 986 648 L 1002 648 L 1008 684 Z"/>
+        <path d="M 1002 648 Q 994 630 1002 616 Q 1010 630 1002 648 Z"/>
+      </g>
+      <path d="M 0 778 C 180 730, 380 748, 560 790 C 740 832, 900 760, 1090 762 C 1240 764, 1350 744, 1440 716 L 1440 900 L 0 900 Z" fill="url(#duneMid)"/>
+      <path d="M 0 778 C 180 730, 380 748, 560 790 C 740 832, 900 760, 1090 762 C 1240 764, 1350 744, 1440 716" fill="none" stroke="#ffb989" stroke-opacity=".14" stroke-width="1.5"/>
+
+      <!-- Маленький писец на дальней дюне -->
+      <g transform="translate(690 690) scale(.86)" fill="#090b16">
+        <path d="M 16 64 C 12 44, 12 24, 18 8 C 22 22, 22 40, 26 52 C 30 38, 34 28, 40 20 C 40 36, 34 50, 34 62 Z"/>
+        <circle cx="20" cy="4" r="5"/>
+        <path d="M 40 20 L 44 -14" stroke="#090b16" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="44" cy="-15" r="2.4" fill="#ffbe7d" opacity=".8"/>
+      </g>
+
+      <path d="M 0 856 C 150 818, 360 838, 560 872 C 760 906, 980 838, 1190 840 C 1310 842, 1390 830, 1440 812 L 1440 900 L 0 900 Z" fill="url(#duneFront)"/>
+
+      <!-- Колючие растения переднего плана -->
+      <g fill="none" stroke="#05070f" stroke-linecap="round" stroke-linejoin="round" opacity=".92">
+        <path d="M 34 900 C 42 854, 26 824, 52 796 C 68 778, 44 756, 62 730" stroke-width="7"/>
+        <path d="M 52 796 C 72 804, 86 790, 96 776 M 44 842 C 22 832, 10 812, 8 794 M 58 764 C 76 762, 88 752, 98 742 M 34 866 C 58 876, 86 870, 108 858" stroke-width="4.5"/>
+        <path d="M 38 820 L 48 812 M 72 784 L 80 772 M 18 822 L 30 826 M 66 880 L 72 866 M 88 790 L 84 804" stroke-width="2.6"/>
+        <path d="M 1388 900 C 1368 862, 1382 836, 1358 812 C 1344 798, 1360 778, 1348 758" stroke-width="6"/>
+        <path d="M 1358 812 C 1340 822, 1324 812, 1312 800 M 1372 850 C 1392 838, 1408 820, 1418 802 M 1352 782 C 1336 778, 1322 768, 1314 756" stroke-width="4"/>
+      </g>
+    </svg>
+    <div class="scene-veil"></div>
+  </div>
+
+  <header id="topbar" class="topbar" aria-label="Главная навигация"></header>
+
+  <main id="main" class="app" data-screen="home">
+    <!-- Главный экран -->
+    <section id="screen-home" class="screen home-screen" aria-labelledby="hero-title">
+      <div class="home-wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>Пиктографический язык · игра-песнь</p>
+          <h1 class="hero-title" id="hero-title">Письмена <em>Нооум-Соэн</em></h1>
+          <p class="hero-lead">Ты — последний писец мира, который держится за два солнца-близнеца. Восстанови Книгу Песен: девять строк, записанных одной непрерывной линией справа налево.</p>
+          <div class="hero-actions">
+            <button class="btn btn-hero" id="hero-cta" data-action="continue">
+              <span id="hero-cta-label">Начать путь писца</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </button>
+            <button class="btn btn-ghost-light" data-action="open-workshop">Мастерская писца</button>
+            <button class="btn btn-ghost-light" data-action="open-practice" data-glyph="ya">Прописи стилуса</button>
+          </div>
+          <div class="hero-stats" id="hero-stats"></div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="floating-glyph floating-glyph-ai">
+            <span class="floating-glyph-box" id="hero-ai-glyph"></span>
+            <span class="floating-glyph-label">ИИ · из скобок</span>
+          </div>
+          <div class="scroll-card">
+            <div class="scroll-top">
+              <span class="scroll-kicker">Свиток I</span>
+              <span class="scroll-seal">Я</span>
+            </div>
+            <div class="hero-glyphs" id="hero-glyphs"></div>
+            <div class="scroll-caption">
+              <span class="script-meaning">«Я вижу сон»</span>
+              <span class="script-direction">читается справа налево <b>←</b></span>
+            </div>
+            <div class="scroll-foot">Один росчерк. Ни одного отрыва стилуса.</div>
+          </div>
+          <div class="floating-glyph floating-glyph-we">
+            <span class="floating-glyph-box" id="hero-we-glyph"></span>
+            <span class="floating-glyph-label">Мы · два бюста</span>
+          </div>
+        </div>
+      </div>
+      <footer class="home-foot">
+        <span>Двойная планета · 9 песен · 3 главы · 32 знака</span>
+        <span class="home-foot-quote">«Пока я помню — я живу»</span>
+      </footer>
+    </section>
+
+    <!-- Игровой экран -->
+    <section id="screen-game" class="screen game-screen" aria-label="Письмо песни" hidden>
+      <div id="game-root" class="game-wrap"></div>
+    </section>
+
+    <!-- Мастерская -->
+    <section id="screen-workshop" class="screen workshop-screen" aria-label="Мастерская писца" hidden>
+      <div id="workshop-root" class="game-wrap"></div>
+    </section>
+  </main>
+
+  <!-- Модальные окна -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <button class="modal-close" type="button" data-modal-close aria-label="Закрыть окно">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div id="modal-content" class="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">Для игры нужен JavaScript. Включи его, чтобы писать знаками Нооум-Соэн.</div>
+  </noscript>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
