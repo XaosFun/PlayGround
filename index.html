@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Руниверсум — Колода смысла</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+<header>
+  <div class="brand"><div class="sigil">✦</div><div><b>РУНИВЕРСУМ</b><small>КОЛОДА СМЫСЛА · ДЕНЬ 03</small></div></div>
+  <button id="soundBtn" class="icon-btn" aria-label="Звук">◖))</button>
+</header>
+<main>
+  <section class="stage">
+    <div class="spread-head">
+      <div><span class="eyebrow">АКТИВНЫЙ РАСКЛАД</span><h1>Судьба или выбор</h1></div>
+      <button id="resetBtn" class="reset-btn">↻ &nbsp;Новая игра</button>
+    </div>
+    <div class="quote"><span>“</span><p id="prompt">Что удерживает тебя там, где ты уже больше не растёшь?</p></div>
+
+    <div id="board" class="board" aria-label="Карточный расклад">
+      <div class="anchor-label">ЯКОРЬ Я</div>
+      <div id="cards" class="cards"></div>
+    </div>
+
+    <div class="readout">
+      <div class="readout-icon">⌖</div>
+      <div><span>СИНТАКСИЧЕСКОЕ ЧТЕНИЕ</span><strong id="reading">Я узнаю границы…</strong></div>
+      <div id="depth" class="depth"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <aside class="tray">
+    <div class="tray-head"><span>КОЛОДА</span><small id="deckCount">12 КАРТ</small></div>
+    <div id="hand" class="hand"></div>
+    <div class="controls">
+      <button id="undoBtn" class="control">↶<span>ОТМЕНА</span></button>
+      <button id="mirrorBtn" class="control accent"><span class="flip">↔</span><span>ОТРАЗИТЬ</span></button>
+      <button id="rotateBtn" class="control"><span>↻</span><span>ПОВЕРНУТЬ</span></button>
+    </div>
+  </aside>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
