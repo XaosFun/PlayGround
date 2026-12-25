@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Mini Golf Club</title>
+  <style>
+    :html,body{height:100%}html,body{margin:0}*{box-sizing:border-box}body{overflow:hidden;background:#101712;color:#fff;font-family:Inter,Arial,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+    #hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start}.brand{font-weight:900;font-size:20px;text-shadow:0 2px 12px #000}.brand span{color:#b6f23d}.players{display:flex;gap:8px}.player{width:58px;height:58px;border-radius:16px;background:#fff;color:#172014;padding:7px 6px;text-align:center;box-shadow:0 5px 18px #0005;border:3px solid transparent}.player.active{border-color:#fff;box-shadow:0 0 0 3px #1a2117,0 7px 18px #0008}.player.turn{border-color:#b6f23d}.player b{display:block;font-size:12px}.player i{display:block;font-weight:900;font-size:20px;font-style:normal;margin-top:3px}.dot{display:block;width:10px;height:10px;border-radius:50%;margin:0 auto 3px}
+    .holecard{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#1a221bd9;border:1px solid #fff2;border-radius:18px;padding:9px 18px;text-align:center;box-shadow:0 8px 25px #0004}.holecard small{display:block;color:#bdc6b8;font-size:11px;text-transform:uppercase;letter-spacing:1.5px}.holecard strong{font-size:22px}
+    #power{position:absolute;left:24px;bottom:24px;width:220px;height:18px;border-radius:20px;background:#172018;border:3px solid #fff4;overflow:hidden}.powerfill{height:100%;width:0;background:linear-gradient(90deg,#b6f23d,#ffe466,#ff6f55);transition:width .04s}.powerlabel{position:absolute;left:24px;bottom:49px;font-size:12px;font-weight:800;color:#dce6d6}
+    #aimHint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:#161d16d9;border:1px solid #fff2;border-radius:14px;padding:9px 14px;font-size:13px;text-align:center}.key{display:inline-block;background:#fff;color:#171d16;border-radius:5px;padding:2px 6px;font-weight:900;margin:0 2px}
+    #menu,#result{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#3d5740cc,#101712 72%);z-index:20}.panel{width:min(760px,calc(100% - 30px));text-align:center}.logo{font-size:clamp(48px,8vw,86px);line-height:.82;font-weight:1000;letter-spacing:-5px;text-shadow:0 8px 0 #1c251d,0 16px 40px #000}.logo em{display:block;font-size:.5em;color:#b6f23d;font-style:normal;letter-spacing:3px;margin-top:16px}.panel h2{margin:30px 0 16px;font-size:14px;text-transform:uppercase;letter-spacing:3px;color:#bac7b5}.count{display:flex;justify:center;gap:12px;margin:0 auto 22px}.count button,.action{border:0;border-radius:14px;padding:14px 24px;font-weight:900;color:#fff;background:#2c382c;box-shadow:0 5px 0 #111811;cursor:pointer}.count button.selected{background:#b6f23d;color:#1c251d;transform:translateY(2px);box-shadow:0 3px 0 #6d8a29}.action{font-size:18px;padding:16px 38px;background:#fff;color:#1c251d;pointer-events:auto}.action:hover{background:#b6f23d}.course{display:flex;justify-content:center;gap:10px;margin-bottom:28px}.course button{border:1px solid #fff3;background:#222d22;color:#fff;border-radius:12px;padding:10px 14px;cursor:pointer}.course button.selected{border-color:#b6f23d}.controls{display:flex;justify-content:center;gap:24px;color:#aeb9aa;font-size:12px;margin-top:22px}
+    #toast{position:absolute;top:90px;left:50%;transform:translateX(-50%) translateY(-15px);background:#fff;color:#182017;border-radius:12px;padding:10px 16px;font-weight:900;opacity:0;transition:.25s}.toastShow{opacity:1!important;transform:translateX(-50%) translateY(0)!important}
+    #touch{position:absolute;inset:auto 18px 18px 18px;display:none;justify-content:space-between;pointer-events:none}.touchgroup{display:flex;gap:8px}.touchbtn{pointer-events:auto;width:62px;height:62px;border:2px solid #ffffff55;border-radius:50%;background:#1a241bbb;color:#fff;font-size:24px;font-weight:900}.touchbtn.long{width:76px;border-radius:18px;background:#b6f23ddd;color:#1a241b}
+    @media(max-width:700px){.top{top:8px;left:8px;right:8px}.brand{font-size:14px}.players{gap:4px}.player{width:43px;height:50px;border-radius:11px}.holecard{top:62px;padding:5px 10px}.holecard strong{font-size:17px}#power,#aimHint,.powerlabel{display:none}#touch{display:flex}.logo{letter-spacing:-3px}.controls{display:none}.course{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div class="top"><div class="brand"><span>MINI</span> GOLF CLUB</div><div class="players" id="players"></div></div>
+    <div class="holecard"><small id="holeName">Лунка 1</small><strong id="parName">PAR 3</strong></div>
+    <div class="powerlabel">МОЩНОСТЬ</div><div id="power"><div class="powerfill" id="powerfill"></div></div>
+    <div id="aimHint"><span class="key">A</span><span class="key">D</span> прицел · <span class="key">S</span>/<span class="key">W</span> сила · <span class="key">SPACE</span> удар</div>
+    <div id="toast"></div>
+    <div id="touch"><div class="touchgroup"><button class="touchbtn" id="left">‹</button><button class="touchbtn" id="right">›</button></div><button class="touchbtn long" id="hit">УДАР</button></div>
+  </div>
+  <div id="menu">
+    <div class="panel"><div class="logo">MINI GOLF<em>CLUB</em></div><h2>Количество игроков</h2><div class="count" id="count"><button class="selected" data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div><h2>Длина партии</h2><div class="course"><button class="selected" data-holes="9">9 лунок</button><button data-holes="18">18 лунок</button><button data-holes="27">27 лунок</button></div><button class="action" id="start">НАЧАТЬ ИГРУ</button><div class="controls"><span>⌨ КЛАВИАТУРА</span><span>🎮 ГЕЙМПАД ПОДДЕРЖАН</span><span>📱 СЕНСОРНОЕ УПРАВЛЕНИЕ</span></div></div>
+  </div>
+  <div id="result" style="display:none"><div class="panel"><div class="logo" style="font-size:60px">ИТОГИ<em>ПАРТИИ</em></div><div id="scores" style="margin:28px"></div><button class="action" id="again">НОВАЯ ИГРА</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,scale=1,players=[],active=0,hole=0,holes=9,ball={x:0,y:0,vx:0,vy:0,r:8},state='menu',seed=Date.now()%999999,aim=0,power=.45,charging=false,gamepadPrev=false,particles=[],camera={x:0,y:0};
+const colors=['#e95d52','#54a9df','#b9d94d','#f2b84b'];
+function rnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(W/900,H/620)}addEventListener('resize',resize);resize();
+let course=[];function makeCourse(n){course=[];let r=rnd(seed);for(let i=0;i<n;i++){let len=400+r()*180,width=260+r()*100;let bends=[];let count=2+r()*2|0;for(let j=0;j<count;j++)bends.push({x:(j+1)/(count+1)*len+(r()-.5)*80,y:(r()-.5)*160,w:22+r()*28});course.push({len,width,bends,par:3+(r()>.62?1:0)+((i%5===4)?1:0),seed:i});}}
+function courseLocal(i,x,y){let c=course[i];return {x:x-c.len/2,y:y};}
+function ballWorld(){let c=course[hole];return{x:ball.x+c.len/2,y:ball.y}}
+function worldToScreen(wx,wy){let c=course[hole],cx=c.len/2,cy=0;let sx=(wx-cx)*scale+W/2-camera.x,sy=(wy-cy)*scale+H*.52-camera.y;return{sX:sx,sY:sy}}
+function screenToWorld(sx,sy){let c=course[hole],cx=c.len/2,cy=0;return{x:(sx-W/2+camera.x)/scale+cx,y:(sy-H*.52+camera.y)/scale+cy}}
+function resetBall(){let c=course[hole];ball={x:-c.len/2+38,y:0,vx:0,vy:0,r:7};aim=0;power=.45;charging=false;}
+function start(){makeCourse(holes);hole=0;active=0;players.forEach(p=>p.scores=[]);resetBall();state='play';document.getElementById('menu').style.display='none';document.getElementById('result').style.display='none';document.getElementById('hud').style.display='block';updateHUD();}
+function updateHUD(){document.getElementById('players').innerHTML=players.map((p,i)=>`<div class="player ${i===active?'active turn':''}"><span class="dot" style="background:${p.color}"></span><b>P${i+1}</b><i>${p.scores.reduce((a,b)=>a+(b||0),0)}</i></div>`).join('');document.getElementById('holeName').textContent=`Лунка ${hole+1}`;document.getElementById('parName').textContent=`PAR ${course[hole].par}`}
+function holeComplete(){state='hole';let p=players[active];p.scores[hole]=p.shots||1;particles=[];toast(active===0?'Отлично!':'Лунка закрыта');setTimeout(()=>{active=(active+1)%players.length;if(active===0)hole++;if(hole>=holes){finish()}else{resetBall();state='play';updateHUD()}},900)}
+function finish(){state='menu';let totals=players.map(p=>p.scores.reduce((a,b)=>a+b,0));let best=Math.min(...totals);document.getElementById('scores').innerHTML=players.map((p,i)=>`<div style="display:inline-block;width:120px"><div style="width:54px;height:54px;border-radius:50%;background:${p.color};margin:auto;font-weight:900;font-size:24px;line-height:54px">${i+1}</div><h3>${i===totals.indexOf(best)?'🏆 ':' '}P${i+1}</h3><strong style="font-size:32px">${totals[i]}</strong> ударов</div>`).join('');document.getElementById('result').style.display='flex'}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('toastShow');setTimeout(()=>el.classList.remove('toastShow'),800)}
+document.getElementById('hud').style.display='none';
+let menuCount=1,menuHoles=9;document.querySelectorAll('#count button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#count button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');menuCount=+b.dataset.n});document.querySelectorAll('.course button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.course button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');menuHoles=+b.dataset.holes});document.getElementById('start').onclick=()=>{holes=menuHoles;players=Array.from({length:menuCount},(_,i)=>({color:colors[i],scores:[],shots:0}));seed=Math.floor(Math.random()*100000);start()};document.getElementById('again').onclick=()=>location.reload();
+function pathPoint(c,t){let y=Math.sin(t*2.1+hole*.7)*38+Math.sin(t*5.1)*12;return{x:-c.len/2+c.len*t,y:y}}
+function insideCourse(x,y){let c=course[hole];if(x<-c.len/2||x>c.len/2)return false;let center=pathPoint(c,(x+c.len/2)/c.len).y;let half=c.width/2-Math.min(35,Math.abs(Math.sin(x*.02))*20);if(Math.abs(y-center)>half)return false;for(let b of c.bends){let bx=-c.len/2+b.x,by=pathPoint(c,b.x/c.len).y;if(Math.hypot(x-bx,y-by)<b.w)return false}return true}
+function inHole(){let c=course[hole],hx=c.len/2-35,hy=pathPoint(c,.96).y;return Math.hypot(ball.x-hx,ball.y-hy)<15&&Math.hypot(ball.vx,ball.vy)<65}
+function update(dt){if(state==='play'){if(Math.hypot(ball.vx,ball.vy)<3&&!charging){ball.vx=ball.vy=0}}
+ if(charging){power+=dt*.38;if(power>1){power=1;charging=false}}
+ const gp=navigator.getGamepads?navigator.getGamepads()[0]:null;if(gp&&state==='play'){let lx=Math.abs(gp.axes[0])>.12?gp.axes[0]:0,rx=gp.buttons[7]?.value||0,pressed=gp.buttons[0]?.pressed;if(Math.abs(lx)>0.1)aim+=lx*dt*1.7;if(rx>.2&&!charging){charging=true;power=.08}else if(charging&&rx>.2){power+=dt*.38}else if(charging&&rx<=.2){shoot();charging=false}if(pressed&&!gamepadPrev){}gamepadPrev=pressed}
+ if(state==='play'){ball.vx*=Math.pow(.985,dt*60);ball.vy*=Math.pow(.985,dt*60);let nx=ball.x+ball.vx*dt,ny=ball.y+ball.vy*dt;if(insideCourse(nx,ny)){ball.x=nx;ball.y=ny}else{ball.vx*=-.48;ball.vy*=-.48;ball.vx+=-Math.sign(ball.vx)*2;if(Math.hypot(ball.vx,ball.vy)<4){ball.vx=ball.vy=0}}
+ if(inHole()&&Math.hypot(ball.vx,ball.vy)<25){holeComplete()}}
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0)
+}
+function shoot(){if(state!=='play'||Math.hypot(ball.vx,ball.vy)>8)return;let p=players[active];p.shots=(p.shots||0)+1;ball.vx=Math.cos(aim)*power*520;ball.vy=Math.sin(aim)*power*520;charging=false;for(let i=0;i<12;i++)particles.push({x:ball.x,y:ball.y,vx:(Math.random-.5)*40,vy:(Math.random-.5)*40,life:.5});}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#77a85a';ctx.fillRect(0,0,W,H);
+ // soft paper texture
+ ctx.globalAlpha=.07;ctx.fillStyle='#fff';for(let i=0;i<90;i++){ctx.fillRect((i*137)%W,(i*89)%H,1,1)}ctx.globalAlpha=1;
+ let c=course[hole],pad=8;if(!c)return;
+ // fairway ribbon
+ ctx.beginPath();for(let i=0;i<=100;i++){let t=i/100,p=pathPoint(c,t);let x=p.x,y=p.y,half=c.width/2;let sw=worldToScreen(x-half,y);let se=worldToScreen(x+half,y);if(i===0){ctx.moveTo(sw.sX,sw.sY)}else ctx.lineTo(se.sX,se.sY)}for(let i=100;i>=0;i--){let t=i/100,p=pathPoint(c,t);let x=p.x,y=p.y,half=c.width/2;let sx=worldToScreen(x-half,y);ctx.lineTo(sx.sX,sx.sY)}ctx.closePath();ctx.fillStyle='#cfdf9d';ctx.fill();ctx.strokeStyle='#eef3b9';ctx.lineWidth=10*scale;ctx.stroke();
+ // sand/obstacles
+ c.bends.forEach((b,j)=>{let bx=-c.len/2+b.x,by=pathPoint(c,b.x/c.len).y,xy=worldToScreen(bx,by);ctx.beginPath();ctx.arc(xy.sX,xy.sY,b.w*scale,0,Math.PI*2);ctx.fillStyle=j%2?'#9d8150':'#baa273';ctx.fill();ctx.strokeStyle='#dfcf9c';ctx.lineWidth=3*scale;ctx.stroke()});
+ // hole
+ let hx=c.len/2-35,hy=pathPoint(c,.96).y,hh=worldToScreen(hx,hy);ctx.beginPath();ctx.arc(hh.sX,hh.sY,13*scale,0,Math.PI*2);ctx.fillStyle='#26311f';ctx.fill();ctx.beginPath();ctx.moveTo(hh.sX,hh.sY);ctx.lineTo(hh.sX,hh.sY-48*scale);ctx.strokeStyle='#fff';ctx.lineWidth=3*scale;ctx.stroke();ctx.fillStyle='#e95d52';ctx.beginPath();ctx.moveTo(hh.sX,hh.sY-48*scale);ctx.lineTo(hh.sX+18*scale,hh.sY-40*scale);ctx.lineTo(hh.sX,hh.sY-32*scale);ctx.fill();
+ // aim
+ let bp=worldToScreen(ball.x,ball.y);if(state==='play'&&!charging&&Math.hypot(ball.vx,ball.vy)<8){ctx.setLineDash([7*scale,7*scale]);ctx.beginPath();ctx.moveTo(bp.sX,bp.sY);ctx.lineTo(bp.sX+Math.cos(aim)*100*scale,bp.sY+Math.sin(aim)*100*scale);ctx.strokeStyle='#fff';ctx.lineWidth=2*scale;ctx.stroke();ctx.setLineDash([])}
+ // ball
+ ctx.beginPath();ctx.arc(bp.sX,bp.sY,ball.r*scale,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2*scale;ctx.strokeStyle='#1a1f17';ctx.stroke();ctx.beginPath();ctx.arc(bp.sX-2*scale,bp.sY-3*scale,2*scale,0,Math.PI*2);ctx.fillStyle='#bfc8b8';ctx.fill();
+ particles.forEach(p=>{let q=worldToScreen(p.x,p.y);ctx.globalAlpha=p.life*2;ctx.fillStyle='#fff';ctx.fillRect(q.sX,q.sY,3,3)});ctx.globalAlpha=1;
+ document.getElementById('powerfill').style.width=(charging?power*100:0)+'%';
+}
+let keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){charging=true;power=.08}if(e.key.toLowerCase()==='r')resetBall()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space'&&charging){shoot();charging=false}});
+function keyLoop(){if(state==='play'){if(keys.a||keys.arrowleft)aim-=.025;if(keys.d||keys.arrowright)aim+=.025;if(keys.w||keys.arrowup&&!charging){power=Math.min(1,power+.012)}if(keys.s||keys.arrowdown&&!charging){power=Math.max(.08,power-.012)}}requestAnimationFrame(keyLoop)}keyLoop();
+['left','right'].forEach(id=>{let b=document.getElementById(id);let dir=id==='left'?-1:1;b.addEventListener('pointerdown',()=>keys[id]=true);b.addEventListener('pointerup',()=>keys[id]=false);b.addEventListener('pointercancel',()=>keys[id]=false)});let touchLoop=()=>{if(keys.left)aim-=.025;if(keys.right)aim+=.025;requestAnimationFrame(touchLoop)};touchLoop();document.getElementById('hit').addEventListener('pointerdown',()=>{if(!charging){charging=true;power=.08}});document.getElementById('hit').addEventListener('pointerup',()=>{if(charging){shoot();charging=false}});
+let last=performance.now();function loop(t){let dt=Math.min(.032,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
